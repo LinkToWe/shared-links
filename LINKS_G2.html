@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Хэрэгцээт линкүүд — GitHub Gist Дундын Сан</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --acc-l: #c8371e;
+      --acc-d: #ff765b;
+      --accent: light-dark(var(--acc-l), var(--acc-d));
+      --accent-soft: light-dark(color-mix(in srgb, var(--acc-l) 11%, transparent), color-mix(in srgb, var(--acc-d) 15%, transparent));
+      --bg: light-dark(#f2f0ec, #121110);
+      --panel: light-dark(#ffffff, #1c1a18);
+      --panel-2: light-dark(#faf9f7, #24211e);
+      --ink: light-dark(#151311, #f3efe9);
+      --mute: light-dark(#5e5850, #a7a095);
+      --line: light-dark(#e3dfd7, #2f2b26);
+      --line-strong: light-dark(#cdc7bc, #423c35);
+      --chip: light-dark(#f1efeb, #262320);
+      --ok: light-dark(#157a46, #4fd18b);
+      --ok-soft: light-dark(rgba(21, 122, 70, .1), rgba(79, 209, 139, .14));
+      --warn: #d99300;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(16, 14, 12, .04), 0 4px 12px -6px rgba(16, 14, 12, .12);
+      --shadow-md: 0 8px 24px -8px rgba(16, 14, 12, .18), 0 2px 6px rgba(16, 14, 12, .06);
+      --shadow-drag: 0 22px 44px -10px rgba(0, 0, 0, .38), 0 4px 12px rgba(0, 0, 0, .14);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; }
+    [hidden] { display: none !important; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+    .pad { padding-left: max(4vw, 16px); padding-right: max(4vw, 16px); }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: light-dark(rgba(255, 255, 255, .88), rgba(28, 26, 24, .88));
+      backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid var(--line);
+    }
+    .top { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; padding-block: 14px 10px; }
+    .brand { display: flex; align-items: center; gap: 13px; margin-right: auto; }
+    .logo-mark {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #000));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--accent) 65%, transparent); flex: none;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 2.5vw, 27px); line-height: 1.1; letter-spacing: -.025em; font-weight: 800; }
+    .sub { font-size: 13px; color: var(--mute); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-pill {
+      font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+      background: var(--chip); color: var(--ink); border: 1px solid var(--line);
+    }
+    .role-pill.admin { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+    .mode-pill {
+      font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+      background: var(--ok-soft); color: var(--ok);
+    }
+    .mode-pill.local { background: var(--chip); color: var(--mute); }
+
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .btn {
+      font: inherit; font-size: 13.5px; font-weight: 500;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+      border-radius: var(--r-sm); padding: 7px 12px; min-height: 36px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color .14s ease, border-color .14s ease, transform .12s ease;
+    }
+    button:hover, .btn:hover { border-color: var(--line-strong); background: var(--panel-2); }
+    .primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .primary:hover { background: color-mix(in srgb, var(--accent) 90%, #000); border-color: color-mix(in srgb, var(--accent) 90%, #000); }
+    .danger { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+    .danger:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    .bar { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; flex-wrap: wrap; }
+    .search { flex: 1 1 240px; position: relative; }
+    .search input {
+      width: 100%; padding-left: 36px; height: 36px; min-height: 36px; font-size: 14px;
+      border-radius: 999px; background: var(--chip); border-color: transparent;
+    }
+    .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); }
+    input, select, textarea {
+      font: inherit; font-size: 14.5px; border: 1px solid var(--line); border-radius: var(--r-sm);
+      padding: 8px 12px; background: var(--panel); color: var(--ink); width: 100%; min-height: 38px;
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; border-radius: 999px; padding: 5px 12px; min-height: 32px; white-space: nowrap; background: var(--chip); border: 1px solid transparent; font-size: 13px; color: var(--mute); }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); font-weight: 600; }
+    .chip b { font-weight: 600; opacity: .65; margin-left: 3px; font-size: 11.5px; }
+
+    main { padding-block: 20px 44px; }
+    .info-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 9px 14px; margin-bottom: 18px; border-radius: var(--r-md);
+      background: var(--panel); border: 1px dashed var(--line-strong); color: var(--mute); font-size: 13px;
+    }
+    .group { margin-bottom: 26px; }
+    .gh { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
+    .gh .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--mute); flex: none; }
+    .group.tax .gh .dot { background: var(--accent); }
+    .group.int .gh .dot { background: #0a66c2; }
+    .group.law .gh .dot { background: #157a46; }
+    .group.ai  .gh .dot { background: #7c3aed; }
+    .gh h2 { font-size: 16.5px; font-weight: 700; margin: 0; letter-spacing: -.015em; }
+    .group.tax .gh h2 { color: var(--accent); }
+    .gh .cnt { font-size: 12px; font-weight: 600; color: var(--mute); background: var(--chip); padding: 1px 8px; border-radius: 999px; }
+    .group.drop-target > ul { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--r-lg); background: var(--accent-soft); }
+
+    ul.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 12px; }
+    .row {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+      padding: 10px 12px 10px 6px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--r-md); box-shadow: var(--shadow-sm);
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+    .group.tax .row { border-left: 3.5px solid var(--accent); }
+    .row.dragging { transform: scale(1.02) !important; box-shadow: var(--shadow-drag) !important; border-color: var(--accent); z-index: 40; position: relative; transition: none !important; }
+    .grip { cursor: grab; touch-action: none; min-width: 28px !important; padding: 8px 4px !important; color: color-mix(in srgb, var(--mute) 65%, transparent); border: 0; background: transparent; }
+    .grip:hover { color: var(--ink); background: var(--chip); }
+
+    .main { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; padding: 2px 0; }
+    .badge {
+      position: relative; overflow: hidden; width: 42px; height: 42px; border-radius: 11px;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none; color: #fff;
+      background: linear-gradient(145deg, hsl(var(--h) 64% 50%), hsl(calc(var(--h) + 24) 62% 37%));
+    }
+    .badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
+    .txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .nm { font-size: 13.5px; color: var(--mute); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nm strong { font-size: 15px; color: var(--ink); font-weight: 700; }
+    .main:hover strong { color: var(--accent); }
+    .url { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+    .url b { color: color-mix(in srgb, var(--ink) 82%, var(--mute)); font-weight: 600; }
+    .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; color: var(--mute); background: var(--panel-2); }
+
+    .acts { display: flex; gap: 2px; align-items: center; }
+    .ib { border: 0; background: transparent; min-height: 34px; min-width: 34px; padding: 6px; justify-content: center; color: var(--mute); border-radius: var(--r-sm); }
+    .ib:hover { background: var(--chip); color: var(--ink); }
+    .star { color: color-mix(in srgb, var(--mute) 38%, transparent); }
+    .star[aria-pressed="true"] { color: var(--warn); }
+
+    .ov { position: fixed; inset: 0; background: rgba(12, 10, 8, .6); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 60; }
+    .dlg { background: var(--panel); border-radius: var(--r-lg); width: min(580px, 100%); max-height: calc(100svh - 32px); overflow: auto; padding: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-drag); }
+    .dlg h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+    .dlg p { margin: 0 0 14px; color: var(--mute); font-size: 14px; }
+    .f { display: grid; gap: 5px; margin-bottom: 12px; }
+    .f label { font-size: 13px; font-weight: 600; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sep { border: 0; border-top: 1px solid var(--line); margin: 16px 0 14px; }
+    .dbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .dbar .grow { margin-right: auto; }
+    .err { color: var(--accent); font-size: 13px; min-height: 1.2em; margin-top: 4px; }
+    .hint { font-size: 12px; color: var(--mute); }
+    textarea { min-height: 120px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-2); }
+
+    .logo-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); }
+    .logo-box .badge { width: 52px; height: 52px; }
+    .logo-controls { display: grid; gap: 7px; }
+    .logo-url-row input { min-height: 34px; height: 34px; font-size: 13px; padding: 5px 10px; }
+    .logo-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .logo-btns button, .logo-btns .btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500; z-index: 90; box-shadow: var(--shadow-md); }
+    .empty { background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 34px 20px; text-align: center; color: var(--mute); }
+    @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .tools .lbl { display: none; } }
+  </style>
+</head>
+<body>
+
+<header class="pad">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo-mark">ТЛ</div>
+        <div>
+          <h1>Хэрэгцээт линкүүд</h1>
+          <div class="sub">
+            <span id="modeBadge" class="mode-pill local">Орон нутгийн горим</span>
+            <span id="roleBadge" class="role-pill">Нэвтрээгүй</span>
+          </div>
+        </div>
+      </div>
+      <div class="tools" id="appTools" hidden>
+        <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
+        <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
+        <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
+        <button id="logoutBtn" title="Гарах">Гарах</button>
+      </div>
+    </div>
+    <div class="bar" id="filterBar" hidden>
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Нэр, тэмдэглэл эсвэл URL-аар хайх ( / )" autocomplete="off">
+      </label>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</header>
+
+<main class="pad">
+  <div class="wrap" id="mainWrap" hidden>
+    <div class="info-bar">
+      <span id="modeHint">Орон нутгийн горим: өөрчлөлт энэ хөтөч дээр хадгалагдана.</span>
+      <span id="totalCount"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<!-- Login Modal -->
+<div class="ov" id="authOv">
+  <form class="dlg" id="authF" autocomplete="off">
+    <h3>Нэвтрэх</h3>
+    <p>Хэрэглэгчийн дундын нууц үг эсвэл Ерөнхий Админ нууц үгээрээ нэвтэрнэ үү.</p>
+
+    <div class="f">
+      <label for="loginPw">Нэвтрэх нууц үг</label>
+      <input id="loginPw" type="password" required placeholder="Нууц үгээ оруулна уу">
+      <div class="hint" id="defaultPwHint"></div>
+    </div>
+
+    <div class="err" id="authErr"></div>
+    <div class="dbar">
+      <button type="button" id="quickLocalBtn" style="margin-right:auto;font-size:12.5px">Gist-гүй горимоор орох</button>
+      <button type="submit" class="primary">Нэвтрэх</button>
+    </div>
+  </form>
+</div>
+
+<!-- Add / Edit Link Modal -->
+<div class="ov" id="edOv" hidden>
+  <form class="dlg" id="edF" autocomplete="off">
+    <h3 id="edT">Линк нэмэх</h3>
+    <p>Линкийн мэдээллийг оруулна уу.</p>
+    <div class="f"><label for="fUrl">Вебсайтын URL *</label><input id="fUrl" required placeholder="https://..." inputmode="url"></div>
+    <div class="two">
+      <div class="f"><label for="fName">Нэр</label><input id="fName" placeholder="ж: TAIS"></div>
+      <div class="f"><label for="fCat">Ангилал</label><select id="fCat"></select></div>
+    </div>
+    <div class="f">
+      <label for="fLogoUrl">Лого (Зургийн URL эсвэл Файл)</label>
+      <div class="logo-box">
+        <span class="badge" id="fLogoPrev" style="--h:20">?</span>
+        <div class="logo-controls">
+          <div class="logo-url-row"><input id="fLogoUrl" type="url" placeholder="https://.../logo.png"></div>
+          <div class="logo-btns">
+            <label class="btn">📁 Файл<input type="file" id="fLogo" accept="image/*" hidden></label>
+            <button type="button" id="fLogoClr">🔄 Автомат</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="fLogoStatus">Зургийн URL оруулах эсвэл хоосон орхивол сайтын логог татна.</div>
+    </div>
+    <div class="f"><label for="fNote">Тэмдэглэл</label><input id="fNote" placeholder="ж: Дотоод сүлжээ / VPN"></div>
+    <div class="err" id="edErr"></div>
+    <div class="dbar">
+      <button type="button" class="danger grow" id="edDel" hidden>Устгах</button>
+      <button type="button" id="edCancel">Болих</button>
+      <button type="submit" class="primary">Хадгалах</button>
+    </div>
+  </form>
+</div>
+
+<!-- Admin Settings & Backup Modal -->
+<div class="ov" id="admOv" hidden>
+  <div class="dlg">
+    <h3>Ерөнхий Админ самбар</h3>
+    <p>GitHub Gist холболт, хэрэглэгчийн дундын нууц үг болон нөөц/импортыг удирдана.</p>
+
+    <div class="f">
+      <label for="gistIdInp">GitHub Gist ID</label>
+      <input id="gistIdInp" placeholder="ж: a1b2c3d4e5f6... (хоосон бол орон нутгийн горим)">
+    </div>
+    <div class="f">
+      <label for="ghTokenInp">GitHub Token (Gists: Read &amp; Write эрхтэй)</label>
+      <input id="ghTokenInp" type="password" placeholder="github_pat_... эсвэл ghp_...">
+      <div class="hint">Анхаар: Хэрэв GitHub repo нь Public бол token кодод харагдах эрсдэлтэй тул зөвхөн Gists эрхтэй token ашиглаж, шаардлагатай үед сольж байна уу.</div>
+    </div>
+
+    <div class="two">
+      <div class="f">
+        <label for="newMemberPw">Хэрэглэгчийн шинэ нууц үг</label>
+        <input id="newMemberPw" type="password" placeholder="Хоосон бол өөрчлөхгүй">
+      </div>
+      <div class="f">
+        <label for="newAdminPw">Шинэ Админ нууц үг</label>
+        <input id="newAdminPw" type="password" placeholder="Хоосон бол өөрчлөхгүй">
+      </div>
+    </div>
+
+    <div class="dbar" style="margin-top:8px">
+      <button type="button" class="primary" id="saveCfgBtn">Тохиргоо хадгалах</button>
+      <button type="button" id="pushGistBtn">Gist рүү одоо хуулах</button>
+      <button type="button" id="pullGistBtn">Gist-ээс татах</button>
+    </div>
+
+    <hr class="sep">
+    <div class="f">
+      <label>Нөөц JSON (Экспорт / Импорт)</label>
+      <textarea id="jsonBox" spellcheck="false" placeholder="Экспорт дарвал энд JSON гарна эсвэл JSON буулгаж Импортлоно"></textarea>
+    </div>
+    <div class="err" id="admErr"></div>
+    <div class="dbar">
+      <button type="button" class="danger grow" id="resetDefBtn">Анхдагч жагсаалт</button>
+      <button type="button" id="expJsonBtn">Экспорт</button>
+      <button type="button" id="impJsonBtn">Импортлох</button>
+      <button type="button" id="admClose">Хаах</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Хүсвэл доорх утгуудыг шууд бөглөж болно (эсвэл Админ цэснээс тохируулна):
+  const EMBEDDED_GIST_ID = '';
+  const EMBEDDED_GH_TOKEN = '';
+  const DEFAULT_MEMBER_PW = 'team123';
+  const DEFAULT_ADMIN_PW = 'admin123';
+
+  const LS_LINKS = 'tl_gist_links_v1';
+  const LS_CFG = 'tl_gist_cfg_v1';
+  const SS_ROLE = 'tl_gist_role_v1';
+  const GIST_FILENAME = 'links_shared.json';
+
+  const CATS = [
+    ['tax', 'Татвар'],
+    ['int', 'Дотоод систем'],
+    ['law', 'Хууль, мэдээлэл'],
+    ['ai', 'AI & Орчуулга'],
+    ['oth', 'Бусад']
+  ];
+
+  // Welcome-3, Welcome-4 логонуудыг ашигласан анхдагч жагсаалт[cite: 3, 4]
+  const DEF_LINKS = [
+    ['tax', 'TAIS', 'https://tais.mta.mn/login', 'Татварын нэгдсэн систем', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSklYg3Gz9euwQlF4VxAKX7gfDAxh2U9Tzpaw&s'],
+    ['tax', 'TABLEAU', 'https://taxreport.mta.gov.mn/#/signin?isDefaultIdentityPoolLogin=true&redirect=%2Fexplore', 'Тайлан, шинжилгээ', 'https://w7.pngwing.com/pngs/138/659/png-transparent-tableau-software-hd-logo.png'],
+    ['tax', 'E-TAX (И-баримт)', 'https://auth.itc.gov.mn/auth/realms/ITC/protocol/openid-connect/auth?client_id=ebarimt&redirect_uri=https://ebarimt.mn/pages/dashboardMain/main&response_mode=fragment&response_type=code&scope=openid', 'Цахим төлбөрийн баримт', 'https://auth.itc.gov.mn/auth/resources/94wn4/login/itc-theme/img/Untitled-3-01-3.jpg'],
+    ['int', 'ERP', 'https://erp.ulaanbaatar.mn/#/home', 'Улаанбаатар ERP систем', 'https://cdn6.aptoide.com/imgs/d/0/1/d016173601eeaa7a9fbfef3d388d663f_icon.png'],
+    ['int', 'Web mail', 'https://email.gov.mn/', 'Албан ёсны цахим шуудан', 'https://auth.email.gov.mn/static/paperplane/images/logo.svg'],
+    ['law', 'Legal Info', 'https://legalinfo.mn/mn', 'Эрх зүйн мэдээллийн сан', 'https://legalinfo.mn/assets/custom/legal/image/icon/cover.jpg'],
+    ['law', 'OpenData', 'https://opendata.burtgel.gov.mn/les', 'Улсын бүртгэлийн нээлттэй өгөгдөл', 'https://cdn.greensoft.mn/uploads/users/1277/images/bbf17a8946764de1cf2858becc9d48a04f242812.png'],
+    ['ai', 'Grok AI', 'https://grok.com/', 'xAI туслах', 'https://cdn.analyticsvidhya.com/wp-content/uploads/2024/03/Elon-Musk-plans-to-take-xAI-chatbot-Grok-open-source-80-3.jpg'],
+    ['ai', 'ChatGPT', 'https://chat.chatbotapp.ai/', 'OpenAI чат туслах', 'https://www.gameslocalizationschool.com/wp-content/uploads/2023/02/image-of-hand-holding-an-ai-face-looking-at-the-words-chatgpt-openai.webp'],
+    ['ai', 'DeepSeek', 'https://chat.deepseek.com/', 'DeepSeek загвар', 'https://etimg.etb2bimg.com/photo/118009223.cms']
+  ];
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+  function toast(msg) {
+    let el = $('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.hidden = true, 2000);
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const makeDefaults = () => DEF_LINKS.map(([cat, name, url, note, logo], i) => ({
+    id: uid(), cat, name, url, note, logo, fav: cat === 'tax', order: i
+  }));
+
+  function loadCfg() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch {}
+    return {
+      gistId: (saved.gistId || EMBEDDED_GIST_ID || '').trim(),
+      token: (saved.token || EMBEDDED_GH_TOKEN || '').trim(),
+      memberHash: saved.memberHash || null,
+      adminHash: saved.adminHash || null
+    };
+  }
+
+  let cfg = loadCfg();
+  let links = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(LS_LINKS) || 'null');
+      if (Array.isArray(v) && v.length) return v;
+    } catch {}
+    const d = makeDefaults();
+    localStorage.setItem(LS_LINKS, JSON.stringify(d));
+    return d;
+  })();
+
+  let role = sessionStorage.getItem(SS_ROLE) || null; // 'member' | 'admin'
+  let activeCat = 'all';
+  let q = '';
+
+  const hasGist = () => !!(cfg.gistId && cfg.token);
+
+  function saveLocalLinks() {
+    localStorage.setItem(LS_LINKS, JSON.stringify(links));
+  }
+
+  /* ---- GitHub Gist Sync ---- */
+  async function pullFromGist(silent = false) {
+    if (!hasGist()) return false;
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+      headers: {
+        'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' } }); if (!res.ok) throw new Error(`Gist уншихад алдаа (${res.status})`);
+    const json = await res.json();
+    const file = json.files?.[GIST_FILENAME] || Object.values(json.files || {})[0];
+    if (file && file.content) {
+      const parsed = JSON.parse(file.content);
+      if (Array.isArray(parsed.links)) {
+        links = parsed.links.map((l, idx) => ({ ...l, order: l.order ?? idx }));
+        saveLocalLinks();
+      }
+      let cfgChanged = false;
+      if (parsed.memberHash && parsed.memberHash !== cfg.memberHash) { cfg.memberHash = parsed.memberHash; cfgChanged = true; }
+      if (parsed.adminHash && parsed.adminHash !== cfg.adminHash) { cfg.adminHash = parsed.adminHash; cfgChanged = true; }
+      if (cfgChanged) localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+    }
+    render();
+    if (!silent) toast('Gist-ээс шинэчлэгдлээ');
+    return true;
+  }
+
+  async function pushToGist(silent = false) {
+    saveLocalLinks();
+    if (!hasGist()) return false;
+    const payload = {
+      updatedAt: new Date().toISOString(),
+      memberHash: cfg.memberHash,
+      adminHash: cfg.adminHash,
+      links
+    };
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, { method: 'PATCH', headers: { 'Authorization': `Bearer ${cfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        files: {
+          [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
+        }
+      })
+    });
+    if (!res.ok) throw new Error(`Gist рүү хадгалахад алдаа (${res.status})`); if (!silent) toast('Gist рүү хадгалагдлаа'); return true; }  async function syncSave(msg = 'Хадгалагдлаа') { saveLocalLinks(); render(); if (hasGist()) { try { await pushToGist(true); toast(msg + ' (Gist)'); } catch (e) { toast(msg + ' (Зөвхөн орон нутагт: ' + e.message + ')'); } } else { toast(msg); } }  /* ---- Auth ---- */ function updateBadges() { $('#authOv').hidden = !!role; $('#appTools').hidden = !role; $('#filterBar').hidden = !role; $('#mainWrap').hidden = !role; $('#adminBtn').hidden = role !== 'admin';  const mb = $('#modeBadge'); if (hasGist()) { mb.textContent = 'GitHub Gist Дундын'; mb.className = 'mode-pill'; $('#modeHint').textContent = 'Gist холбогдсон: өөрчлөлт хийхэд Gist рүү хадгалагдана («Шинэчлэх» товчоор бусдын нэмснийг татна).'; } else { mb.textContent = 'Орон нутгийн горим'; mb.className = 'mode-pill local'; $('#modeHint').textContent = 'Gist холбоогүй: өөрчлөлт энэ хөтөч дээр хадгалагдана. Админ цэснээс Gist холбох эсвэл JSON экспорт/импорт ашиглана.'; }  const rb = $('#roleBadge'); if (role === 'admin') { rb.textContent = 'Ерөнхий Админ'; rb.className = 'role-pill admin'; } else if (role === 'member') { rb.textContent = 'Багийн хэрэглэгч'; rb.className = 'role-pill'; } else { rb.textContent = 'Нэвтрээгүй'; rb.className = 'role-pill'; } }  $('#defaultPwHint').textContent = `Анхны нууц үг: хэрэглэгч (${DEFAULT_MEMBER_PW}),
